@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0B0F19">
+    <meta name="apple-mobile-web-app-title" content="CORS Pro">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <title>CORS Pro Kadastro | Saha Ölçüm, Aplikasyon &amp; NCN</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'Courier New', 'monospace'],
+                    },
+                    colors: {
+                        survey: {
+                            dark: '#0B0F19',
+                            panel: '#131A2A',
+                            border: '#232F46',
+                            accent: '#F59E0B',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tesseract.js (Client-side OCR Engine) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            overscroll-behavior-y: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+        .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, -apple-system, BlinkMacSystemFont, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, Menlo, Monaco, Courier New, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-1\.5{bottom:0.375rem}.bottom-2{bottom:0.5rem}.bottom-2\.5{bottom:0.625rem}.left-1\/2{left:50%}.left-2\.5{left:0.625rem}.right-1\.5{right:0.375rem}.right-2\.5{right:0.625rem}.right-4{right:1rem}.top-0{top:0px}.top-1\.5{top:0.375rem}.top-2\.5{top:0.625rem}.top-24{top:6rem}.z-30{z-index:30}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.ml-0\.5{margin-left:0.125rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-36{height:9rem}.h-56{height:14rem}.h-64{height:16rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-full{height:100%}.h-screen{height:100vh}.max-h-64{max-height:16rem}.max-h-80{max-height:20rem}.max-h-\[52vh\]{max-height:52vh}.max-h-\[90vh\]{max-height:90vh}.max-h-full{max-height:100%}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-44{width:11rem}.w-64{width:16rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-\[90\%\]{width:90%}.w-full{width:100%}.max-w-4xl{max-width:56rem}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}.cursor-pointer{cursor:pointer}.select-all{-webkit-user-select:all;user-select:all}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240 / var(--tw-divide-opacity, 1))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-t-2{border-top-width:2px}.border-dashed{border-style:dashed}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}.border-transparent{border-color:transparent}.bg-\[\#090D16\]{--tw-bg-opacity:1;background-color:rgb(9 13 22 / var(--tw-bg-opacity, 1))}.bg-\[\#0B101B\]{--tw-bg-opacity:1;background-color:rgb(11 16 27 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-red-500\/15{background-color:rgb(239 68 68 / 0.15)}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/70{background-color:rgb(30 41 59 / 0.7)}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/85{background-color:rgb(15 23 42 / 0.85)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.object-contain{object-fit:contain}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-2\.5{padding-bottom:0.625rem}.pb-3{padding-bottom:0.75rem}.pb-6{padding-bottom:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, Menlo, Monaco, Courier New, monospace}.font-sans{font-family:Inter, -apple-system, BlinkMacSystemFont, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.accent-amber-500{accent-color:#f59e0b}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/20{--tw-shadow-color:rgb(245 158 11 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.hover\:border-amber-500:hover{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500\/25:hover{background-color:rgb(239 68 68 / 0.25)}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:from-amber-400:hover{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-orange-400:hover{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.hover\:text-amber-400:hover{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.hover\:text-black:hover{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-amber-500:focus{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-amber-500:active{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.active\:text-slate-950:active{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.dark\:divide-slate-800:is(.dark *) > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(30 41 59 / var(--tw-divide-opacity, 1))}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.dark\:border-slate-700\/80:is(.dark *){border-color:rgb(51 65 85 / 0.8)}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.dark\:border-survey-border:is(.dark *){--tw-border-opacity:1;border-color:rgb(35 47 70 / var(--tw-border-opacity, 1))}.dark\:bg-\[\#080B12\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(8 11 18 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-700:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800\/60:is(.dark *){background-color:rgb(30 41 59 / 0.6)}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-900\/50:is(.dark *){background-color:rgb(15 23 42 / 0.5)}.dark\:bg-slate-900\/60:is(.dark *){background-color:rgb(15 23 42 / 0.6)}.dark\:bg-slate-900\/70:is(.dark *){background-color:rgb(15 23 42 / 0.7)}.dark\:bg-slate-900\/90:is(.dark *){background-color:rgb(15 23 42 / 0.9)}.dark\:bg-slate-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.dark\:bg-survey-dark:is(.dark *){--tw-bg-opacity:1;background-color:rgb(11 15 25 / var(--tw-bg-opacity, 1))}.dark\:bg-survey-panel:is(.dark *){--tw-bg-opacity:1;background-color:rgb(19 26 42 / var(--tw-bg-opacity, 1))}.dark\:text-amber-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.dark\:text-slate-100:is(.dark *){--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.dark\:text-slate-200:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.dark\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.dark\:hover\:bg-slate-600:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-700:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:right-8{right:2rem}.sm\:col-span-1{grid-column:span 1 / span 1}.sm\:col-span-3{grid-column:span 3 / span 3}.sm\:col-span-5{grid-column:span 5 / span 5}.sm\:block{display:block}.sm\:flex{display:flex}.sm\:h-64{height:16rem}.sm\:h-72{height:18rem}.sm\:w-72{width:18rem}.sm\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}</style></head>
+<body class="bg-slate-100 dark:bg-survey-dark text-slate-900 dark:text-slate-100 h-screen flex flex-col overflow-hidden transition-colors duration-200">
+
+    <!-- ==================== ÜST DURUM ÇUBUĞU & CİHAZA KAYDET AKSİYONU ==================== -->
+    <header class="bg-slate-900 dark:bg-[#080B12] text-white border-b border-slate-700 dark:border-survey-border pt-safe shrink-0 z-30 shadow-lg">
+        <!-- Doğrudan Cihaza Kaydet (.html) Üst Şeridi -->
+        <div class="px-3 py-1.5 bg-amber-500/15 border-b border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-amber-200">
+                <i class="fa-solid fa-mobile-screen-button text-amber-400"></i>
+                <span>Telefonuna kalıcı kurmak için .html dosyasını kaydet ve Ana Ekrana Ekle:</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="downloadStandaloneAppHtml()" id="btn-save-app-html" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-[11px] flex items-center gap-1.5 shadow transition">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span>Uygulamayı Telefona / Cihaza Kaydet (.html)</span>
+                </button>
+                <button onclick="openInstallGuideModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 font-bold text-[11px] flex items-center gap-1 transition">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>Kurulum Rehberi</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Projeksiyon & RTK Durum Satırı -->
+        <div class="px-3 py-2 flex items-center justify-between gap-2">
+            <button onclick="openSettingsModal()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 transition px-2.5 py-1.5 rounded-lg border border-slate-600 text-xs font-bold">
+                <i class="fa-solid fa-satellite-dish text-amber-400"></i>
+                <span id="hdr-datum">ITRF96</span>
+                <span class="text-slate-400">|</span>
+                <span id="hdr-dom" class="text-amber-400">DOM 42</span>
+                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 ml-0.5"></i>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <div id="rtk-badge" onclick="cycleSimQuality()" title="Simülasyon RTK Kalitesini Değiştir" class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500 text-emerald-400 text-xs font-extrabold tracking-wider">
+                    <span id="rtk-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span id="rtk-status-text">RTK FIX</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-2 text-[11px] font-mono bg-slate-800/80 px-2 py-1 rounded-lg border border-slate-700">
+                    <span>H:<b id="hdr-hrms" class="text-emerald-400">0.008m</b></span>
+                    <span>V:<b id="hdr-vrms" class="text-emerald-400">0.015m</b></span>
+                    <span>PDOP:<b id="hdr-pdop" class="text-sky-400">1.2</b></span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button id="btn-sound" onclick="toggleSound()" title="Sesli Bip Uyarıları" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-amber-400 border border-slate-700">
+                    <i id="icon-sound" class="fa-solid fa-volume-high text-xs"></i>
+                </button>
+                <button onclick="toggleTheme()" title="Gündüz / Gece Teması" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 border border-slate-700">
+                    <i id="icon-theme" class="fa-solid fa-sun text-xs"></i>
+                </button>
+                <button onclick="openSettingsModal()" title="Projeksiyon &amp; GNSS Ayarları" class="w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center font-bold shadow">
+                    <i class="fa-solid fa-sliders text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Alt GNSS Telemetri Şeridi -->
+        <div class="px-3 py-1 bg-slate-800/70 border-t border-slate-700/70 flex items-center justify-between text-[11px] font-mono text-slate-300">
+            <div class="flex items-center gap-3">
+                <span>HRMS: <strong id="sub-hrms" class="text-emerald-400">0.008 m</strong></span>
+                <span>VRMS: <strong id="sub-vrms" class="text-emerald-400">0.015 m</strong></span>
+                <span>PDOP: <strong id="sub-pdop" class="text-sky-400">1.2</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-slate-400"><i class="fa-solid fa-satellite text-amber-400 mr-1"></i><b id="sub-sats">25/29</b></span>
+                <span id="sub-source-tag" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-sans font-semibold">SİMÜLASYON RTK</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== ANA İÇERİK ALANI (4 SEKME) ==================== -->
+    <main class="flex-1 overflow-y-auto overflow-x-hidden relative">
+
+        <!-- SEKME 1: SAHA ÖLÇÜMÜ (ALIM) -->
+        <section id="tab-survey" class="p-3 space-y-3 max-w-4xl mx-auto pb-6">
+            <!-- Canlı Y, X, Z Koordinat Kartı -->
+            <div class="bg-white dark:bg-survey-panel rounded-2xl border border-slate-200 dark:border-survey-border shadow-md overflow-hidden">
+                <div class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-survey-border flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">Anlık Projeksiyon Koordinatları (Netcad Y, X, Z)</h2>
+                    </div>
+                    <button onclick="copyCurrentCoords()" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1">
+                        <i class="fa-regular fa-copy"></i> Kopyala
+                    </button>
+                </div>
+
+                <div class="p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono">
+                    <div class="bg-slate-100 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 flex sm:block justify-between items-center">
+                        <div class="text-[11px] font-sans font-bold text-slate-500 dark:text-slate-400">Y (SAĞA / DOĞU)</div>
+                        <div id="live-y" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">590058.179</div>
+                    </div>
+                    <div class="bg-slate-100 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 flex sm:block justify-between items-center">
+                        <div class="text-[11px] font-sans font-bold text-slate-500 dark:text-slate-400">X (YUKARI / KUZEY)</div>
+                        <div id="live-x" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">4398873.228</div>
+                    </div>
+                    <div class="bg-slate-100 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 flex sm:block justify-between items-center">
+                        <div class="text-[11px] font-sans font-bold text-slate-500 dark:text-slate-400">Z (KOT / YÜKSEKLİK)</div>
+                        <div id="live-z" class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight">1640.500</div>
+                    </div>
+                </div>
+
+                <div class="px-3.5 py-2 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-survey-border flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    <span>Enlem (φ): <b id="live-lat" class="text-slate-700 dark:text-slate-200">39.71914999°</b></span>
+                    <span>Boylam (λ): <b id="live-lon" class="text-slate-700 dark:text-slate-200">43.05031999°</b></span>
+                    <span>Jalon/Anten: <b id="live-ant-h" class="text-amber-500">2.00 m</b></span>
+                </div>
+            </div>
+
+            <!-- Canlı Kroki, Poligon Alan (m² / dönüm) & Çevre -->
+            <div class="bg-white dark:bg-survey-panel rounded-2xl border border-slate-200 dark:border-survey-border shadow-md overflow-hidden">
+                <div class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-survey-border flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-draw-polygon text-amber-500 text-xs"></i>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">Canlı Saha Krokisi &amp; Alan Hesabı</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <label class="flex items-center gap-1 text-[11px] font-semibold cursor-pointer bg-slate-200 dark:bg-slate-700 px-2 py-1 rounded-lg">
+                            <input type="checkbox" id="chk-close-poly" checked="" onchange="drawSurveyCanvas()" class="accent-amber-500">
+                            <span>Alan Kapat</span>
+                        </label>
+                        <button onclick="drawSurveyCanvas()" class="text-xs bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-2 py-1 rounded-lg font-semibold">
+                            <i class="fa-solid fa-expand"></i> Sığdır
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-56 sm:h-64 bg-[#0B101B]">
+                    <canvas id="survey-canvas" class="w-full h-full block" width="996" height="672"></canvas>
+
+                    <div class="absolute top-2.5 left-2.5 bg-slate-900/90 backdrop-blur-md border border-slate-700 rounded-xl px-3 py-1.5 text-[11px] font-mono text-white shadow-lg pointer-events-none">
+                        <div>Alan: <span id="poly-area" class="text-emerald-400 font-bold">0.00 m²</span> (<span id="poly-donum" class="text-slate-300">0.000 dönüm</span>)</div>
+                        <div>Çevre: <span id="poly-perim" class="text-amber-400 font-bold">0.00 m</span> | Nokta: <span id="poly-count" class="font-bold">0</span></div>
+                    </div>
+
+                    <!-- Sanal Yürüyüş D-Pad -->
+                    <div class="absolute bottom-2.5 right-2.5 bg-slate-900/90 backdrop-blur border border-slate-700 p-1.5 rounded-2xl shadow-xl flex flex-col items-center gap-1">
+                        <span class="text-[9px] font-bold text-amber-400 uppercase tracking-wider">Sanal Adım (2m)</span>
+                        <div class="grid grid-cols-3 gap-1">
+                            <div></div>
+                            <button onclick="moveSim(0, 2)" class="w-8 h-8 rounded-lg bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-arrow-up"></i></button>
+                            <div></div>
+                            <button onclick="moveSim(-2, 0)" class="w-8 h-8 rounded-lg bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-arrow-left"></i></button>
+                            <button onclick="randomizeSimJitter()" title="CM Titreşim" class="w-8 h-8 rounded-lg bg-slate-700 text-amber-400 flex items-center justify-center text-[10px] font-bold">±cm</button>
+                            <button onclick="moveSim(2, 0)" class="w-8 h-8 rounded-lg bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-arrow-right"></i></button>
+                            <div></div>
+                            <button onclick="moveSim(0, -2)" class="w-8 h-8 rounded-lg bg-slate-800 active:bg-amber-500 active:text-slate-950 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-arrow-down"></i></button>
+                            <div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nokta Parametreleri & Ölçüm Butonu -->
+            <div class="bg-white dark:bg-survey-panel rounded-2xl border border-slate-200 dark:border-survey-border p-3.5 shadow-md space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Nokta Adı</label>
+                        <input type="text" id="inp-pt-name" value="P1" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono font-bold text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Nokta Kodu</label>
+                        <select id="inp-pt-code" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-sm focus:outline-none focus:border-amber-500">
+                            <option value="SINIR">SINIR (Parsel)</option>
+                            <option value="BINA">BINA (Yapı)</option>
+                            <option value="POLIGON">POLIGON (Nirengi)</option>
+                            <option value="DIREK">DIREK</option>
+                            <option value="YOL">YOL</option>
+                            <option value="DETAY">DETAY</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Jalon / Anten (m)</label>
+                        <input type="number" id="inp-ant-height" value="2.00" step="0.01" onchange="updateAntennaHeight()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono font-bold text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Epok Ortalaması</label>
+                        <select id="inp-epochs" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-sm focus:outline-none focus:border-amber-500">
+                            <option value="1">1 Epok</option>
+                            <option value="3" selected="">3 Epok</option>
+                            <option value="5">5 Epok</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="btn-measure" onclick="measureAndSavePoint()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-[0.99] text-slate-950 font-extrabold text-base sm:text-lg tracking-wide shadow-lg shadow-amber-500/20 flex items-center justify-center gap-3 transition">
+                    <i class="fa-solid fa-crosshairs text-xl"></i>
+                    <span id="btn-measure-text">NOKTA OKU VE KAYDET (P1)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SEKME 2: APLİKASYON (STAKEOUT RADAR) -->
+        <section id="tab-stakeout" class="hidden p-3 space-y-3 max-w-4xl mx-auto pb-6">
+            <div class="bg-white dark:bg-survey-panel rounded-2xl border border-slate-200 dark:border-survey-border p-3.5 shadow-md space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-location-crosshairs text-amber-500"></i> Aplikasyon Hedef Noktası
+                    </h2>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="prevStakeTarget()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold">
+                            <i class="fa-solid fa-chevron-left"></i> Önceki
+                        </button>
+                        <button onclick="nextStakeTarget()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold">
+                            Sonraki <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <div class="sm:col-span-5">
+                        <select id="stake-target-select" onchange="selectStakeTargetFromDropdown()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono font-bold text-sm focus:outline-none focus:border-amber-500"><option value="">-- Hedef Seç (0 Nokta) --</option></select>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <input type="number" id="stake-manual-y" step="0.001" placeholder="Hedef Y (Sağa)" oninput="updateManualStakeTarget()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <input type="number" id="stake-manual-x" step="0.001" placeholder="Hedef X (Yukarı)" oninput="updateManualStakeTarget()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div class="sm:col-span-1">
+                        <button onclick="snapSimNearTarget()" title="Hedefin ~3cm Yakınına Git (Test)" class="w-full h-full py-2.5 rounded-xl bg-amber-500/20 text-amber-500 border border-amber-500/40 font-bold text-xs flex items-center justify-center">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="stake-status-card" class="bg-white dark:bg-survey-panel rounded-2xl border-2 border-slate-200 dark:border-survey-border p-4 shadow-lg transition-colors duration-300">
+                <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase text-slate-400 block">Hedefe Yatay Mesafe</span>
+                        <div id="stake-dist" class="text-3xl sm:text-4xl font-mono font-extrabold text-amber-500 tracking-tight">--.-- m</div>
+                    </div>
+                    <div class="text-right">
+                        <span id="stake-lock-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-extrabold uppercase tracking-wider">
+                            <i class="fa-solid fa-compass"></i> YÖNLENDİRİLİYOR
+                        </span>
+                        <div class="text-xs font-mono text-slate-400 mt-1">
+                            Semt: <b id="stake-azimuth-grad" class="text-slate-200">0.00g</b> (<span id="stake-azimuth-deg">0.0°</span>)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                    <div class="relative mx-auto w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-[#090D16] border-2 border-slate-700 shadow-inner flex items-center justify-center overflow-hidden">
+                        <canvas id="radar-canvas" class="w-full h-full block"></canvas>
+                        <div class="absolute bottom-2 flex gap-1 bg-slate-900/85 px-2 py-1 rounded-full border border-slate-700">
+                            <button onclick="moveSim(-0.2, 0)" class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-white rounded hover:bg-amber-500 hover:text-black">-20cm Y</button>
+                            <button onclick="moveSim(0, 0.2)" class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-white rounded hover:bg-amber-500 hover:text-black">+20cm X</button>
+                            <button onclick="moveSim(0, -0.2)" class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-white rounded hover:bg-amber-500 hover:text-black">-20cm X</button>
+                            <button onclick="moveSim(0.2, 0)" class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-white rounded hover:bg-amber-500 hover:text-black">+20cm Y</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 font-mono">
+                        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] font-sans font-bold text-slate-400">ΔY (DOĞU / BATI)</div>
+                                <div id="stake-dir-y" class="text-xs font-sans font-extrabold text-amber-500 mt-0.5">--</div>
+                            </div>
+                            <div id="stake-dy" class="text-2xl font-bold text-slate-900 dark:text-white">0.000 m</div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] font-sans font-bold text-slate-400">ΔX (KUZEY / GÜNEY)</div>
+                                <div id="stake-dir-x" class="text-xs font-sans font-extrabold text-sky-400 mt-0.5">--</div>
+                            </div>
+                            <div id="stake-dx" class="text-2xl font-bold text-slate-900 dark:text-white">0.000 m</div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] font-sans font-bold text-slate-400">ΔZ (KAZI / DOLGU)</div>
+                                <div id="stake-dir-z" class="text-xs font-sans font-extrabold text-emerald-400 mt-0.5">--</div>
+                            </div>
+                            <div id="stake-dz" class="text-xl font-bold text-slate-900 dark:text-white">0.000 m</div>
+                        </div>
+
+                        <button onclick="recordStakedPoint()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-sans font-bold text-sm shadow flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-check-double"></i> Aplikasyon Kontrol Noktası Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKME 3: FOTOĞRAFTAN NCN DÖNÜŞTÜRÜCÜ (TESSERACT OCR + MANUEL/ÖRNEK) -->
+        <section id="tab-ocr" class="hidden p-3 space-y-3 max-w-4xl mx-auto pb-6">
+            <div class="bg-white dark:bg-survey-panel rounded-2xl border border-slate-200 dark:border-survey-border p-4 shadow-md space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-camera-retro text-amber-500"></i> Fotoğraftan Netcad (.NCN) Dönüştürücü
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kroki/koordinat fotoğrafını Tesseract OCR ile tarayın veya örnek/manuel satırları düzenleyip .ncn'ye aktarın.</p>
+                    </div>
+                    <button onclick="loadSampleOcrDemo()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25">
+                        <i class="fa-solid fa-flask mr-1"></i> Örnek Kroki Satırları
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <label class="cursor-pointer flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-amber-500 bg-slate-50 dark:bg-slate-900/60 transition">
+                        <i class="fa-solid fa-camera text-2xl text-amber-500 mb-1.5"></i>
+                        <span class="text-xs font-bold">Fotoğraf Çek / Görsel Seç</span>
+                        <span class="text-[10px] text-slate-400 mt-0.5">JPG, PNG, WEBP</span>
+                        <input type="file" id="ocr-image-input" accept="image/*" onchange="handleOcrImageUpload(event)" class="hidden">
+                    </label>
+
+                    <div class="relative rounded-xl bg-slate-900 border border-slate-700 h-36 flex items-center justify-center overflow-hidden">
+                        <span id="ocr-placeholder-text" class="text-xs text-slate-500 flex items-center gap-2">
+                            <i class="fa-regular fa-image"></i> Henüz görsel seçilmedi
+                        </span>
+                        <canvas id="ocr-canvas" class="hidden max-h-full max-w-full object-contain"></canvas>
+                        <div id="ocr-img-tools" class="hidden absolute bottom-1.5 right-1.5 flex gap-1">
+                            <button onclick="rotateOcrImage(-90)" title="Sola Döndür" class="w-7 h-7 rounded-lg bg-slate-800/90 text-white hover:bg-amber-500 hover:text-black text-xs"><i class="fa-solid fa-rotate-left"></i></button>
+                            <button onclick="rotateOcrImage(90)" title="Sağa Döndür" class="w-7 h-7 rounded-lg bg-slate-800/90 text-white hover:bg-amber-500 hover:text-black text-xs"><i class="fa-solid fa-rotate-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btn-ocr-tesseract" onclick="runTesseractOcr()" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-font text-amber-400"></i>
+                    <span>Tesseract.js OCR ile Görselden Koordinat Oku</span>
+                </button>
+
+                <div id="ocr-progress-wrap" class="hidden space-y-1">
+                    <div class="flex justify-between text-[11px] font-semibold text-amber-500">
+                        <span id="ocr-status-msg">OCR taranıyor...</span>
+                        <span id="ocr-percent">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div id="ocr-progress-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-900/70 rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 space-y-2">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">
+                        <i class="fa-solid fa-keyboard text-amber-500 mr-1"></i> Manuel / OCR Satır Girişi (Nokta Y X Z Kod)
+                    </label>
+                    <textarea id="ocr-raw-text" rows="3" placeholder="P1  504123.456  4398765.123  1640.500  SINIR
+P2  504156.789  4398790.456  1641.200  SINIR" class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-xs focus:outline-none focus:border-amber-500"></textarea>
+                    <button onclick="parseRawTextToOcrTable()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs">
+                        Satırları Tabloya Ayrıştır
+                    </button>
+                </div>
+            </div>
+
+            <!-- Düzenlenebilir Koordinat Tablosu -->
+            <div class="bg-white dark:bg-survey-panel rounded-2xl border border-slate-200 dark:border-survey-border shadow-md overflow-hidden">
+                <div class="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-survey-border flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                        Düzenlenebilir Koordinat Tablosu (<span id="ocr-row-count" class="text-amber-500">0</span> Nokta)
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="swapOcrXY()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-xs font-bold">
+                            <i class="fa-solid fa-right-left"></i> Y ↔ X
+                        </button>
+                        <button onclick="addEmptyOcrRow()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-xs font-bold">
+                            <i class="fa-solid fa-plus"></i> Satır Ekle
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto max-h-64">
+                    <table class="w-full text-left border-collapse font-mono text-xs">
+                        <thead class="bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 sticky top-0">
+                            <tr>
+                                <th class="p-2 border-b border-slate-200 dark:border-slate-800">Nokta</th>
+                                <th class="p-2 border-b border-slate-200 dark:border-slate-800">Y (Sağa)</th>
+                                <th class="p-2 border-b border-slate-200 dark:border-slate-800">X (Yukarı)</th>
+                                <th class="p-2 border-b border-slate-200 dark:border-slate-800">Z (Kot)</th>
+                                <th class="p-2 border-b border-slate-200 dark:border-slate-800">Kod</th>
+                                <th class="p-2 border-b border-slate-200 dark:border-slate-800 text-center">Sil</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ocr-table-body" class="divide-y divide-slate-200 dark:divide-slate-800">
+                            <tr><td colspan="6" class="p-6 text-center font-sans text-slate-400">OCR taraması yapın, örnek yükleyin veya satır ekleyin.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-3 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-survey-border grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="transferOcrToProject()" class="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-folder-plus"></i> Aktif Projeye &amp; Aplikasyona Aktar
+                    </button>
+                    <button onclick="downloadOcrDirectlyAsNcn()" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-file-arrow-down"></i> Tek Tıkla .NCN İndir
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKME 4: NOKTA LİSTESİ & .NCN İÇE/DIŞA AKTAR -->
+        <section id="tab-points" class="hidden p-3 space-y-3 max-w-4xl mx-auto pb-6">
+            <div class="bg-white dark:bg-survey-panel rounded-2xl border border-slate-200 dark:border-survey-border p-4 shadow-md space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-file-code text-amber-500"></i> Netcad (.NCN) Proje İçe / Dışa Aktar
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">.ncn dosyası içe aktarın veya sahadaki tüm noktaları tek tıkla .ncn olarak indirin.</p>
+                    </div>
+                    <input type="text" id="project-filename" value="KADASTRO_PROJE" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-xs font-bold w-44">
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center gap-2 border border-slate-600 transition">
+                        <i class="fa-solid fa-folder-open text-amber-400"></i>
+                        <span>.NCN İçe Aktar</span>
+                        <input type="file" accept=".ncn,.txt,.xyz,.csv" onchange="importNcnFile(event)" class="hidden">
+                    </label>
+
+                    <button onclick="exportProjectAsNcn()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow transition">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Tek Tıkla .NCN İndir</span>
+                    </button>
+
+                    <button onclick="previewNcnRaw()" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>.NCN Metin Önizle</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-survey-panel rounded-2xl border border-slate-200 dark:border-survey-border shadow-md overflow-hidden">
+                <div class="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-survey-border flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                        Kayıtlı Noktalar (<span id="total-points-badge" class="text-amber-500">0</span>)
+                    </span>
+                    <button onclick="requestClearAllPoints()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-500 hover:bg-red-500/25">
+                        <i class="fa-solid fa-trash"></i> Tümünü Sil
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto max-h-[52vh]">
+                    <table class="w-full text-left border-collapse font-mono text-xs">
+                        <thead class="bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 sticky top-0">
+                            <tr>
+                                <th class="p-2.5 border-b border-slate-200 dark:border-slate-800">Nokta</th>
+                                <th class="p-2.5 border-b border-slate-200 dark:border-slate-800">Y (Sağa)</th>
+                                <th class="p-2.5 border-b border-slate-200 dark:border-slate-800">X (Yukarı)</th>
+                                <th class="p-2.5 border-b border-slate-200 dark:border-slate-800">Z (Kot)</th>
+                                <th class="p-2.5 border-b border-slate-200 dark:border-slate-800">Kod</th>
+                                <th class="p-2.5 border-b border-slate-200 dark:border-slate-800 text-right">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="points-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"><tr><td colspan="6" class="p-8 text-center font-sans text-slate-400">Henüz kayıtlı nokta yok.</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== ALT 4 SEKMELİ NAVİGASYON ==================== -->
+    <nav class="bg-white dark:bg-[#080B12] border-t border-slate-200 dark:border-survey-border pb-safe shrink-0 z-30">
+        <div class="grid grid-cols-4 max-w-4xl mx-auto">
+            <button onclick="switchTab('survey')" id="nav-survey" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-amber-500 font-bold border-t-2 border-amber-500 transition">
+                <i class="fa-solid fa-crosshairs text-base"></i>
+                <span class="text-[11px]">1. Alım</span>
+            </button>
+            <button onclick="switchTab('stakeout')" id="nav-stakeout" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-semibold border-t-2 border-transparent hover:text-amber-400 transition">
+                <i class="fa-solid fa-compass text-base"></i>
+                <span class="text-[11px]">2. Aplikasyon</span>
+            </button>
+            <button onclick="switchTab('ocr')" id="nav-ocr" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-semibold border-t-2 border-transparent hover:text-amber-400 transition">
+                <i class="fa-solid fa-camera text-base"></i>
+                <span class="text-[11px]">3. Foto → NCN</span>
+            </button>
+            <button onclick="switchTab('points')" id="nav-points" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-semibold border-t-2 border-transparent hover:text-amber-400 transition relative">
+                <i class="fa-solid fa-list-check text-base"></i>
+                <span class="text-[11px]">4. Liste / NCN</span>
+                <span id="nav-badge-count" class="absolute top-1.5 right-4 sm:right-8 bg-amber-500 text-slate-950 text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== PROJEKSİYON & GNSS AYAR MODALI ==================== -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-survey-panel border border-slate-200 dark:border-survey-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="text-base font-extrabold flex items-center gap-2">
+                    <i class="fa-solid fa-globe text-amber-500"></i> Datum &amp; 3° Gauss-Krüger Ayarları
+                </h3>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Datum / Elipsoid</label>
+                    <select id="cfg-datum" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold">
+                        <option value="ITRF96">ITRF96 (GRS80 Elipsoidi)</option>
+                        <option value="ED50">ED50 (Hayford / International 1924)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Dilim Orta Meridyeni (DOM 27–45)</label>
+                    <select id="cfg-dom" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold">
+                        <option value="27">DOM 27 (27° Doğu)</option>
+                        <option value="30">DOM 30 (30° Doğu)</option>
+                        <option value="33">DOM 33 (33° Doğu)</option>
+                        <option value="36">DOM 36 (36° Doğu)</option>
+                        <option value="39">DOM 39 (39° Doğu)</option>
+                        <option value="42" selected="">DOM 42 (42° Doğu)</option>
+                        <option value="45">DOM 45 (45° Doğu)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">GNSS / CORS Veri Kaynağı</label>
+                    <select id="cfg-gnss-mode" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold">
+                        <option value="SIM_FIX">Simülasyon RTK FIX (±8 mm Saha Testi)</option>
+                        <option value="DEVICE_GPS">Cihaz GPS / Bluetooth GNSS Sensörü</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="applySettings()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
+                Ayarları Uygula
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== iOS SAFARI & ANDROID CHROME KURULUM REHBER MODALI ==================== -->
+    <div id="install-guide-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-survey-panel border border-slate-200 dark:border-survey-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="text-base font-extrabold flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen text-amber-500"></i> Telefona Kurulum (Ana Ekrana Ekle)
+                </h3>
+                <button onclick="closeInstallGuideModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs leading-relaxed">
+                <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                    <div class="font-extrabold text-amber-500 text-sm"><i class="fa-brands fa-apple mr-1"></i> iPhone (Safari)</div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-700 dark:text-slate-300">
+                        <li>Üstteki <strong>"Uygulamayı Telefona / Cihaza Kaydet (.html)"</strong> butonuyla <code>cors_pro_kadastro.html</code> dosyasını indirin.</li>
+                        <li><strong>Dosyalar</strong> uygulamasından dosyayı açıp <strong>Safari</strong> ile görüntüleyin.</li>
+                        <li>Alt/üst menüden <strong>Paylaş</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) simgesine dokunun.</li>
+                        <li><strong>Ana Ekrana Ekle</strong> → sağ üstten <strong>Ekle</strong> seçeneğine basın.</li>
+                    </ol>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                    <div class="font-extrabold text-emerald-400 text-sm"><i class="fa-brands fa-android mr-1"></i> Android (Chrome)</div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-700 dark:text-slate-300">
+                        <li><strong>"Uygulamayı Telefona / Cihaza Kaydet (.html)"</strong> ile dosyayı cihazınıza kaydedin.</li>
+                        <li><strong>İndirilenler</strong> klasöründen dosyayı <strong>Chrome</strong> tarayıcısında açın.</li>
+                        <li>Sağ üstteki <strong>Üç Nokta (<i class="fa-solid fa-ellipsis-vertical"></i>)</strong> menüsüne dokunun.</li>
+                        <li><strong>Ana ekrana ekle</strong> veya <strong>Uygulamayı yükle</strong> seçeneğini onaylayın.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <button onclick="downloadStandaloneAppHtml(); closeInstallGuideModal();" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-arrow-down"></i> Şimdi .html Dosyasını Kaydet
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== NCN ÖNİZLEME MODALI ==================== -->
+    <div id="preview-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-survey-panel border border-slate-200 dark:border-survey-border rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+                <h3 id="preview-modal-title" class="text-sm font-extrabold uppercase tracking-wider">Netcad .NCN Önizleme</h3>
+                <button onclick="closePreviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <pre id="preview-modal-content" class="p-3 rounded-xl bg-slate-950 text-emerald-400 font-mono text-xs overflow-auto max-h-80 select-all"></pre>
+            <div class="flex gap-2">
+                <button onclick="copyPreviewContent()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs">
+                    <i class="fa-regular fa-copy mr-1"></i> Kopyala
+                </button>
+                <button onclick="exportProjectAsNcn(); closePreviewModal();" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">
+                    <i class="fa-solid fa-download mr-1"></i> .NCN İndir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ONAY MODALI & TOAST BİLDİRİMLERİ ==================== -->
+    <div id="toast-container" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
+
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-survey-panel border border-slate-200 dark:border-survey-border rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <h3 class="text-base font-extrabold text-red-500 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation"></i> Onay Gerekli
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Kayıtlı tüm noktaları silmek istediğinize emin misiniz?</p>
+            <div class="flex gap-2">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">İptal</button>
+                <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * JEODEZİK DÖNÜŞÜM MOTORU:
+         * - ITRF96 (GRS80: a = 6378137.0, 1/f = 298.257222101)
+         * - ED50 (Hayford / International 1924: a = 6378388.0, 1/f = 297.0)
+         * - 3 Derecelik Gauss-Krüger Projeksiyonu (k0 = 1.0, False Easting = 500000.0 m, DOM 27..45)
+         */
+        const ELLIPSOIDS = {
+            ITRF96: { a: 6378137.0, invF: 298.257222101 },
+            ED50:   { a: 6378388.0, invF: 297.0 }
+        };
+        const WGS84_TO_ED50_SHIFT = { dx: 84.1, dy: 101.8, dz: 129.7 };
+
+        function wgs84ToProjected(latDeg, lonDeg, hEllipsoid, datum = 'ITRF96', domDeg = 42) {
+            let lat = latDeg * Math.PI / 180;
+            let lon = lonDeg * Math.PI / 180;
+            let h = hEllipsoid;
+
+            if (datum === 'ED50') {
+                const wgs = ELLIPSOIDS.ITRF96;
+                const fW = 1 / wgs.invF;
+                const e2W = 2 * fW - fW * fW;
+                const NW = wgs.a / Math.sqrt(1 - e2W * Math.sin(lat) * Math.sin(lat));
+
+                const Xw = (NW + h) * Math.cos(lat) * Math.cos(lon);
+                const Yw = (NW + h) * Math.cos(lat) * Math.sin(lon);
+                const Zw = (NW * (1 - e2W) + h) * Math.sin(lat);
+
+                const Xe = Xw + WGS84_TO_ED50_SHIFT.dx;
+                const Ye = Yw + WGS84_TO_ED50_SHIFT.dy;
+                const Ze = Zw + WGS84_TO_ED50_SHIFT.dz;
+
+                const ed = ELLIPSOIDS.ED50;
+                const fE = 1 / ed.invF;
+                const e2E = 2 * fE - fE * fE;
+                const p = Math.sqrt(Xe * Xe + Ye * Ye);
+                lon = Math.atan2(Ye, Xe);
+                lat = Math.atan2(Ze, p * (1 - e2E));
+                for (let i = 0; i < 5; i++) {
+                    const NE = ed.a / Math.sqrt(1 - e2E * Math.sin(lat) * Math.sin(lat));
+                    h = p / Math.cos(lat) - NE;
+                    lat = Math.atan2(Ze, p * (1 - e2E * (NE / (NE + h))));
+                }
+            }
+
+            const ell = ELLIPSOIDS[datum] || ELLIPSOIDS.ITRF96;
+            const a = ell.a;
+            const f = 1 / ell.invF;
+            const e2 = 2 * f - f * f;
+            const ep2 = e2 / (1 - e2);
+            const k0 = 1.0;
+            const lon0 = domDeg * Math.PI / 180;
+
+            const N = a / Math.sqrt(1 - e2 * Math.sin(lat) * Math.sin(lat));
+            const T = Math.tan(lat) * Math.tan(lat);
+            const C = ep2 * Math.cos(lat) * Math.cos(lat);
+            const A = Math.cos(lat) * (lon - lon0);
+
+            const M = a * (
+                (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256) * lat
+                - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 * e2 * e2 / 1024) * Math.sin(2 * lat)
+                + (15 * e2 * e2 / 256 + 45 * e2 * e2 * e2 / 1024) * Math.sin(4 * lat)
+                - (35 * e2 * e2 * e2 / 3072) * Math.sin(6 * lat)
+            );
+
+            // Y (Sağa / Doğu), X (Yukarı / Kuzey)
+            const Y = 500000.0 + k0 * N * (
+                A
+                + (1 - T + C) * Math.pow(A, 3) / 6
+                + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5) / 120
+            );
+
+            const X = k0 * (
+                M + N * Math.tan(lat) * (
+                    A * A / 2
+                    + (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24
+                    + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6) / 720
+                )
+            );
+
+            const Z = h - 32.50;
+            return { Y, X, Z };
+        }
+
+        function projectedToWgs84(Y, X, Z, datum = 'ITRF96', domDeg = 42) {
+            const ell = ELLIPSOIDS[datum] || ELLIPSOIDS.ITRF96;
+            const a = ell.a;
+            const f = 1 / ell.invF;
+            const e2 = 2 * f - f * f;
+            const ep2 = e2 / (1 - e2);
+            const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+            const k0 = 1.0;
+            const lon0 = domDeg * Math.PI / 180;
+
+            const x = Y - 500000.0;
+            const M = X / k0;
+            const mu = M / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256));
+
+            const phi1 = mu
+                + (3 * e1 / 2 - 27 * Math.pow(e1, 3) / 32) * Math.sin(2 * mu)
+                + (21 * e1 * e1 / 16 - 55 * Math.pow(e1, 4) / 32) * Math.sin(4 * mu)
+                + (151 * Math.pow(e1, 3) / 96) * Math.sin(6 * mu);
+
+            const C1 = ep2 * Math.cos(phi1) * Math.cos(phi1);
+            const T1 = Math.tan(phi1) * Math.tan(phi1);
+            const N1 = a / Math.sqrt(1 - e2 * Math.sin(phi1) * Math.sin(phi1));
+            const R1 = a * (1 - e2) / Math.pow(1 - e2 * Math.sin(phi1) * Math.sin(phi1), 1.5);
+            const D = x / (N1 * k0);
+
+            const lat = phi1 - (N1 * Math.tan(phi1) / R1) * (
+                D * D / 2
+                - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * Math.pow(D, 4) / 24
+                + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * Math.pow(D, 6) / 720
+            );
+
+            const lon = lon0 + (
+                D
+                - (1 + 2 * T1 + C1) * Math.pow(D, 3) / 6
+                + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * Math.pow(D, 5) / 120
+            ) / Math.cos(phi1);
+
+            return { lat: lat * 180 / Math.PI, lon: lon * 180 / Math.PI, z: Z };
+        }
+
+        const APP_STATE = {
+            datum: 'ITRF96',
+            dom: 42,
+            gnssMode: 'SIM_FIX',
+            simQuality: 'FIX',
+            soundEnabled: true,
+            antennaHeight: 2.00,
+            simPos: { lat: 39.71915000, lon: 43.05032000, alt: 1675.00 },
+            liveGnss: { lat: 39.71915000, lon: 43.05032000, alt: 1675.00, Y: 0, X: 0, Z: 0, hrms: 0.008, vrms: 0.014, pdop: 1.2, sats: '24/28', status: 'RTK FIX' },
+            points: [],
+            ocrPoints: [],
+            stakeTarget: null,
+            watchId: null,
+            ocrRotation: 0,
+            lastBeepTime: 0
+        };
+
+        // Doğrudan Cihaza .html Dosyası İndirme (Blob ile Tam Sayfa Kopyası)
+        function downloadStandaloneAppHtml() {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'cors_pro_kadastro.html';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1200);
+                showToast('cors_pro_kadastro.html cihazınıza kaydediliyor. Rehbere göre Ana Ekrana Ekleyin.', 'success');
+            } catch (err) {
+                showToast('İndirme başlatılamadı; tarayıcı menüsünden Sayfayı Kaydet kullanın.', 'warn');
+            }
+        }
+
+        function openInstallGuideModal() {
+            document.getElementById('install-guide-modal').classList.remove('hidden');
+        }
+        function closeInstallGuideModal() {
+            document.getElementById('install-guide-modal').classList.add('hidden');
+        }
+
+        // Sesli Uyarı (Web Audio API)
+        let audioCtx = null;
+        function playBeep(freq = 880, duration = 0.08, type = 'sine') {
+            if (!APP_STATE.soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                error: 'bg-red-600 text-white border-red-400',
+                warn: 'bg-amber-500 text-slate-950 border-amber-300',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-3 rounded-xl border shadow-xl text-xs font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        // Canlı GNSS / Bluetooth Sensör veya Simülasyon RTK
+        function startGnssEngine() {
+            if (APP_STATE.watchId !== null) {
+                navigator.geolocation.clearWatch(APP_STATE.watchId);
+                APP_STATE.watchId = null;
+            }
+
+            if (APP_STATE.gnssMode === 'DEVICE_GPS' && 'geolocation' in navigator) {
+                document.getElementById('sub-source-tag').textContent = 'CANLI GNSS/GPS';
+                APP_STATE.watchId = navigator.geolocation.watchPosition(
+                    (pos) => {
+                        const { latitude, longitude, altitude, accuracy } = pos.coords;
+                        const altVal = altitude !== null ? altitude : 1675.0;
+                        const acc = accuracy || 5.0;
+                        let status = 'AUTONOMOUS';
+                        if (acc <= 0.05) status = 'RTK FIX';
+                        else if (acc <= 0.50) status = 'RTK FLOAT';
+                        else if (acc <= 2.50) status = 'DGPS';
+                        updateLivePosition(latitude, longitude, altVal, acc, acc * 1.6, status);
+                    },
+                    () => {
+                        APP_STATE.gnssMode = 'SIM_FIX';
+                        document.getElementById('cfg-gnss-mode').value = 'SIM_FIX';
+                        showToast('Konum sensörü izni verilmedi; Simülasyon RTK FIX aktif.', 'warn');
+                        startGnssEngine();
+                    },
+                    { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+                );
+            } else {
+                document.getElementById('sub-source-tag').textContent = 'SİMÜLASYON RTK';
+            }
+        }
+
+        function updateLivePosition(lat, lon, alt, hrms, vrms, status) {
+            const proj = wgs84ToProjected(lat, lon, alt, APP_STATE.datum, APP_STATE.dom);
+            const groundZ = proj.Z - APP_STATE.antennaHeight;
+
+            APP_STATE.liveGnss = {
+                lat, lon, alt,
+                Y: proj.Y, X: proj.X, Z: groundZ,
+                hrms, vrms,
+                pdop: status === 'RTK FIX' ? 1.2 : (status === 'RTK FLOAT' ? 2.1 : 3.6),
+                sats: status === 'RTK FIX' ? '25/29' : '16/24',
+                status
+            };
+
+            document.getElementById('live-y').textContent = proj.Y.toFixed(3);
+            document.getElementById('live-x').textContent = proj.X.toFixed(3);
+            document.getElementById('live-z').textContent = groundZ.toFixed(3);
+            document.getElementById('live-lat').textContent = lat.toFixed(8) + '°';
+            document.getElementById('live-lon').textContent = lon.toFixed(8) + '°';
+
+            document.getElementById('hdr-hrms').textContent = hrms.toFixed(3) + 'm';
+            document.getElementById('hdr-vrms').textContent = vrms.toFixed(3) + 'm';
+            document.getElementById('sub-hrms').textContent = hrms.toFixed(3) + ' m';
+            document.getElementById('sub-vrms').textContent = vrms.toFixed(3) + ' m';
+            document.getElementById('hdr-pdop').textContent = APP_STATE.liveGnss.pdop.toFixed(1);
+            document.getElementById('sub-pdop').textContent = APP_STATE.liveGnss.pdop.toFixed(1);
+            document.getElementById('sub-sats').textContent = APP_STATE.liveGnss.sats;
+
+            const badge = document.getElementById('rtk-badge');
+            const dot = document.getElementById('rtk-dot');
+            document.getElementById('rtk-status-text').textContent = status;
+
+            if (status === 'RTK FIX') {
+                badge.className = 'cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500 text-emerald-400 text-xs font-extrabold tracking-wider';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+            } else if (status === 'RTK FLOAT') {
+                badge.className = 'cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500 text-amber-400 text-xs font-extrabold tracking-wider';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+            } else {
+                badge.className = 'cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-500 text-red-400 text-xs font-extrabold tracking-wider';
+                dot.className = 'w-2 h-2 rounded-full bg-red-400';
+            }
+
+            drawSurveyCanvas();
+            updateStakeoutCalculations();
+        }
+
+        setInterval(() => {
+            if (APP_STATE.gnssMode === 'SIM_FIX') {
+                let jitterDeg = 0.00000004;
+                let hrms = 0.007 + Math.random() * 0.003;
+                let vrms = 0.012 + Math.random() * 0.005;
+                let status = 'RTK FIX';
+
+                if (APP_STATE.simQuality === 'FLOAT') {
+                    jitterDeg = 0.0000025;
+                    hrms = 0.240 + Math.random() * 0.07;
+                    vrms = 0.410 + Math.random() * 0.09;
+                    status = 'RTK FLOAT';
+                } else if (APP_STATE.simQuality === 'AUTO') {
+                    jitterDeg = 0.000025;
+                    hrms = 2.400 + Math.random() * 0.5;
+                    vrms = 4.100 + Math.random() * 0.8;
+                    status = 'AUTONOMOUS';
+                }
+
+                const lat = APP_STATE.simPos.lat + (Math.random() - 0.5) * jitterDeg;
+                const lon = APP_STATE.simPos.lon + (Math.random() - 0.5) * jitterDeg;
+                const alt = APP_STATE.simPos.alt + (Math.random() - 0.5) * (vrms * 0.4);
+                updateLivePosition(lat, lon, alt, hrms, vrms, status);
+            }
+        }, 850);
+
+        function cycleSimQuality() {
+            if (APP_STATE.gnssMode !== 'SIM_FIX') return;
+            const order = ['FIX', 'FLOAT', 'AUTO'];
+            APP_STATE.simQuality = order[(order.indexOf(APP_STATE.simQuality) + 1) % order.length];
+            showToast(`Simülasyon Modu: RTK ${APP_STATE.simQuality}`, 'info');
+        }
+
+        function moveSim(dEastMeters, dNorthMeters) {
+            if (APP_STATE.gnssMode !== 'SIM_FIX') {
+                APP_STATE.gnssMode = 'SIM_FIX';
+                document.getElementById('cfg-gnss-mode').value = 'SIM_FIX';
+                startGnssEngine();
+            }
+            const latRad = APP_STATE.simPos.lat * Math.PI / 180;
+            APP_STATE.simPos.lat += dNorthMeters / 111132.92;
+            APP_STATE.simPos.lon += dEastMeters / (111412.84 * Math.cos(latRad));
+            updateLivePosition(APP_STATE.simPos.lat, APP_STATE.simPos.lon, APP_STATE.simPos.alt, 0.008, 0.014, 'RTK FIX');
+        }
+
+        function randomizeSimJitter() {
+            moveSim((Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.03);
+        }
+
+        // Epok Ortalamalı Nokta Alımı
+        function measureAndSavePoint() {
+            const btn = document.getElementById('btn-measure');
+            const btnText = document.getElementById('btn-measure-text');
+            const epochs = parseInt(document.getElementById('inp-epochs').value, 10) || 1;
+            const nameInput = document.getElementById('inp-pt-name');
+            const ptName = nameInput.value.trim() || `P${APP_STATE.points.length + 1}`;
+            const ptCode = document.getElementById('inp-pt-code').value;
+
+            btn.disabled = true;
+            let count = 0;
+            let sumY = 0, sumX = 0, sumZ = 0;
+
+            const timer = setInterval(() => {
+                count++;
+                sumY += APP_STATE.liveGnss.Y;
+                sumX += APP_STATE.liveGnss.X;
+                sumZ += APP_STATE.liveGnss.Z;
+                btnText.textContent = `EPOK OKUNUYOR (${count}/${epochs})...`;
+                playBeep(680 + count * 100, 0.06);
+
+                if (count >= epochs) {
+                    clearInterval(timer);
+                    const newPt = {
+                        id: Date.now() + Math.random(),
+                        name: ptName,
+                        y: Number((sumY / epochs).toFixed(3)),
+                        x: Number((sumX / epochs).toFixed(3)),
+                        z: Number((sumZ / epochs).toFixed(3)),
+                        code: ptCode
+                    };
+                    APP_STATE.points.push(newPt);
+                    savePointsToStorage();
+                    refreshAllUI();
+
+                    nameInput.value = incrementPointName(ptName);
+                    btnText.textContent = `NOKTA OKU VE KAYDET (${nameInput.value})`;
+                    btn.disabled = false;
+                    playBeep(1046, 0.14, 'triangle');
+                    showToast(`${newPt.name} kaydedildi.`, 'success');
+                }
+            }, 220);
+        }
+
+        function incrementPointName(name) {
+            const match = name.match(/^(.*?)(\d+)$/);
+            if (match) {
+                const nextNum = String(parseInt(match[2], 10) + 1).padStart(match[2].length, '0');
+                return match[1] + nextNum;
+            }
+            return name + '_2';
+        }
+
+        function updateAntennaHeight() {
+            const val = parseFloat(document.getElementById('inp-ant-height').value);
+            APP_STATE.antennaHeight = isNaN(val) ? 2.0 : val;
+            document.getElementById('live-ant-h').textContent = APP_STATE.antennaHeight.toFixed(2) + ' m';
+        }
+
+        function copyCurrentCoords() {
+            const g = APP_STATE.liveGnss;
+            const txt = `Y: ${g.Y.toFixed(3)} | X: ${g.X.toFixed(3)} | Z: ${g.Z.toFixed(3)}`;
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Koordinatlar panoya kopyalandı.', 'success');
+        }
+
+        // Canlı Kroki, Poligon Alan (m² / dönüm) & Çevre
+        function calculatePolygonStats(pts) {
+            const n = pts.length;
+            if (n === 0) return { area: 0, perimeter: 0 };
+            let perimeter = 0;
+            for (let i = 0; i < n - 1; i++) {
+                perimeter += Math.hypot(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x);
+            }
+            const closePoly = document.getElementById('chk-close-poly')?.checked;
+            if (closePoly && n >= 3) {
+                perimeter += Math.hypot(pts[0].y - pts[n - 1].y, pts[0].x - pts[n - 1].x);
+            }
+            let area = 0;
+            if (n >= 3) {
+                let sum = 0;
+                for (let i = 0; i < n; i++) {
+                    const j = (i + 1) % n;
+                    sum += pts[i].y * pts[j].x - pts[j].y * pts[i].x;
+                }
+                area = Math.abs(sum) / 2.0;
+            }
+            return { area, perimeter };
+        }
+
+        function drawSurveyCanvas() {
+            const canvas = document.getElementById('survey-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const w = rect.width;
+            const h = rect.height;
+
+            ctx.fillStyle = '#0B101B';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < w; gx += 30) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += 30) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+            }
+
+            const stats = calculatePolygonStats(APP_STATE.points);
+            document.getElementById('poly-area').textContent = stats.area.toFixed(2) + ' m²';
+            document.getElementById('poly-donum').textContent = (stats.area / 1000).toFixed(3) + ' dönüm';
+            document.getElementById('poly-perim').textContent = stats.perimeter.toFixed(2) + ' m';
+            document.getElementById('poly-count').textContent = APP_STATE.points.length;
+
+            const allCoords = [...APP_STATE.points];
+            if (APP_STATE.liveGnss.Y > 0) allCoords.push({ y: APP_STATE.liveGnss.Y, x: APP_STATE.liveGnss.X });
+            if (allCoords.length === 0) return;
+
+            let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity;
+            allCoords.forEach(p => {
+                if (p.y < minY) minY = p.y;
+                if (p.y > maxY) maxY = p.y;
+                if (p.x < minX) minX = p.x;
+                if (p.x > maxX) maxX = p.x;
+            });
+
+            const spanY = Math.max(maxY - minY, 12);
+            const spanX = Math.max(maxX - minX, 12);
+            const midY = (minY + maxY) / 2;
+            const midX = (minX + maxX) / 2;
+            const pad = 40;
+            const scale = Math.min((w - pad * 2) / spanY, (h - pad * 2) / spanX);
+
+            const toScreen = (y, x) => ({
+                sx: w / 2 + (y - midY) * scale,
+                sy: h / 2 - (x - midX) * scale
+            });
+
+            const pts = APP_STATE.points;
+            const closePoly = document.getElementById('chk-close-poly')?.checked;
+
+            if (pts.length >= 2) {
+                ctx.beginPath();
+                pts.forEach((p, idx) => {
+                    const { sx, sy } = toScreen(p.y, p.x);
+                    if (idx === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                });
+                if (closePoly && pts.length >= 3) {
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+                    ctx.fill();
+                }
+                ctx.strokeStyle = '#10B981';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            pts.forEach(p => {
+                const { sx, sy } = toScreen(p.y, p.x);
+                ctx.beginPath();
+                ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#F59E0B';
+                ctx.fill();
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#F8FAFC';
+                ctx.fillText(p.name, sx + 7, sy + 3);
+            });
+
+            if (APP_STATE.liveGnss.Y > 0) {
+                const { sx, sy } = toScreen(APP_STATE.liveGnss.Y, APP_STATE.liveGnss.X);
+                ctx.beginPath();
+                ctx.arc(sx, sy, 9, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#38BDF8';
+                ctx.fill();
+            }
+        }
+
+        // Aplikasyon (Stakeout Radar & < 5 cm Kilit)
+        function setStakeoutTarget(pt) {
+            APP_STATE.stakeTarget = { ...pt };
+            document.getElementById('stake-manual-y').value = pt.y.toFixed(3);
+            document.getElementById('stake-manual-x').value = pt.x.toFixed(3);
+            const sel = document.getElementById('stake-target-select');
+            if (pt.id) sel.value = pt.id;
+            updateStakeoutCalculations();
+        }
+
+        function selectStakeTargetFromDropdown() {
+            const id = document.getElementById('stake-target-select').value;
+            const found = APP_STATE.points.find(p => String(p.id) === String(id));
+            if (found) setStakeoutTarget(found);
+        }
+
+        function updateManualStakeTarget() {
+            const y = parseFloat(document.getElementById('stake-manual-y').value);
+            const x = parseFloat(document.getElementById('stake-manual-x').value);
+            if (!isNaN(y) && !isNaN(x)) {
+                APP_STATE.stakeTarget = { name: 'HEDEF', y, x, z: APP_STATE.liveGnss.Z, code: 'APL' };
+                updateStakeoutCalculations();
+            }
+        }
+
+        function prevStakeTarget() {
+            if (APP_STATE.points.length === 0) return;
+            const idx = APP_STATE.points.findIndex(p => String(p.id) === String(APP_STATE.stakeTarget?.id));
+            setStakeoutTarget(APP_STATE.points[idx <= 0 ? APP_STATE.points.length - 1 : idx - 1]);
+        }
+
+        function nextStakeTarget() {
+            if (APP_STATE.points.length === 0) return;
+            const idx = APP_STATE.points.findIndex(p => String(p.id) === String(APP_STATE.stakeTarget?.id));
+            setStakeoutTarget(APP_STATE.points[(idx + 1) % APP_STATE.points.length]);
+        }
+
+        function snapSimNearTarget() {
+            if (!APP_STATE.stakeTarget) {
+                showToast('Önce bir hedef nokta seçin.', 'warn');
+                return;
+            }
+            const t = APP_STATE.stakeTarget;
+            const wgs = projectedToWgs84(t.y + 0.02, t.x - 0.015, t.z || 1640, APP_STATE.datum, APP_STATE.dom);
+            APP_STATE.gnssMode = 'SIM_FIX';
+            APP_STATE.simPos.lat = wgs.lat;
+            APP_STATE.simPos.lon = wgs.lon;
+            updateLivePosition(wgs.lat, wgs.lon, APP_STATE.simPos.alt, 0.007, 0.012, 'RTK FIX');
+            showToast('Hedefin ~2.5 cm yakınına konumlanıldı.', 'success');
+        }
+
+        function updateStakeoutCalculations() {
+            const target = APP_STATE.stakeTarget;
+            const card = document.getElementById('stake-status-card');
+            const badge = document.getElementById('stake-lock-badge');
+
+            if (!target) {
+                document.getElementById('stake-dist').textContent = '--.-- m';
+                drawRadarCanvas(null);
+                return;
+            }
+
+            const dY = target.y - APP_STATE.liveGnss.Y;
+            const dX = target.x - APP_STATE.liveGnss.X;
+            const dZ = (target.z !== undefined ? target.z : APP_STATE.liveGnss.Z) - APP_STATE.liveGnss.Z;
+            const dist = Math.hypot(dY, dX);
+
+            let azRad = Math.atan2(dY, dX);
+            if (azRad < 0) azRad += 2 * Math.PI;
+            const azDeg = azRad * 180 / Math.PI;
+            const azGrad = azRad * 200 / Math.PI;
+
+            const distEl = document.getElementById('stake-dist');
+            distEl.textContent = dist < 1.0 ? `${(dist * 100).toFixed(1)} cm` : `${dist.toFixed(3)} m`;
+
+            document.getElementById('stake-azimuth-grad').textContent = azGrad.toFixed(2) + 'g';
+            document.getElementById('stake-azimuth-deg').textContent = azDeg.toFixed(1) + '°';
+
+            document.getElementById('stake-dy').textContent = `${Math.abs(dY).toFixed(3)} m`;
+            document.getElementById('stake-dir-y').innerHTML = Math.abs(dY) < 0.005
+                ? '<span class="text-emerald-400">HİZADA</span>'
+                : (dY > 0 ? '<i class="fa-solid fa-arrow-right"></i> DOĞU / SAĞA' : '<i class="fa-solid fa-arrow-left"></i> BATI / SOLA');
+
+            document.getElementById('stake-dx').textContent = `${Math.abs(dX).toFixed(3)} m`;
+            document.getElementById('stake-dir-x').innerHTML = Math.abs(dX) < 0.005
+                ? '<span class="text-emerald-400">HİZADA</span>'
+                : (dX > 0 ? '<i class="fa-solid fa-arrow-up"></i> KUZEY / İLERİ' : '<i class="fa-solid fa-arrow-down"></i> GÜNEY / GERİ');
+
+            document.getElementById('stake-dz').textContent = `${Math.abs(dZ).toFixed(3)} m`;
+            document.getElementById('stake-dir-z').textContent = Math.abs(dZ) < 0.005
+                ? 'KOT TAMAM'
+                : (dZ > 0 ? `DOLGU (+${dZ.toFixed(3)}m)` : `KAZI (${dZ.toFixed(3)}m)`);
+
+            const isLocked = dist < 0.05;
+            if (isLocked) {
+                card.className = 'bg-emerald-950/30 rounded-2xl border-2 border-emerald-500 p-4 shadow-lg shadow-emerald-500/20 transition-colors duration-300';
+                distEl.className = 'text-3xl sm:text-4xl font-mono font-extrabold text-emerald-400 tracking-tight';
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider';
+                badge.innerHTML = '<i class="fa-solid fa-bullseye"></i> HEDEFTE (< 5 CM)';
+
+                if (!document.getElementById('tab-stakeout').classList.contains('hidden')) {
+                    const now = Date.now();
+                    if (now - APP_STATE.lastBeepTime > 900) {
+                        playBeep(1320, 0.1, 'sine');
+                        APP_STATE.lastBeepTime = now;
+                    }
+                }
+            } else {
+                card.className = 'bg-white dark:bg-survey-panel rounded-2xl border-2 border-slate-200 dark:border-survey-border p-4 shadow-lg transition-colors duration-300';
+                distEl.className = 'text-3xl sm:text-4xl font-mono font-extrabold text-amber-500 tracking-tight';
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 text-xs font-extrabold uppercase tracking-wider';
+                badge.innerHTML = '<i class="fa-solid fa-compass"></i> YÖNLENDİRİLİYOR';
+            }
+
+            drawRadarCanvas({ dY, dX, dist, azRad, isLocked, name: target.name });
+        }
+
+        function drawRadarCanvas(data) {
+            const canvas = document.getElementById('radar-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0) return;
+
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const w = rect.width;
+            const h = rect.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxR = Math.min(cx, cy) - 18;
+
+            ctx.clearRect(0, 0, w, h);
+            [1.0, 0.66, 0.33].forEach((ratio, idx) => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, maxR * ratio, 0, Math.PI * 2);
+                ctx.strokeStyle = idx === 2 ? 'rgba(16, 185, 129, 0.35)' : 'rgba(148, 163, 184, 0.2)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR);
+            ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#38BDF8';
+            ctx.fill();
+
+            if (!data) return;
+
+            let rangeMeters = 50;
+            if (data.dist <= 0.25) rangeMeters = 0.25;
+            else if (data.dist <= 2.0) rangeMeters = 2.0;
+            else if (data.dist <= 10.0) rangeMeters = 10.0;
+
+            const normDist = Math.min(data.dist / rangeMeters, 1.0) * maxR;
+            const tx = cx + Math.sin(data.azRad) * normDist;
+            const ty = cy - Math.cos(data.azRad) * normDist;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(tx, ty);
+            ctx.strokeStyle = data.isLocked ? '#10B981' : '#F59E0B';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.beginPath();
+            ctx.arc(tx, ty, 6, 0, Math.PI * 2);
+            ctx.fillStyle = data.isLocked ? '#10B981' : '#F59E0B';
+            ctx.fill();
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textAlign = 'center';
+            ctx.fillText(data.name || 'HEDEF', tx, ty - 11);
+        }
+
+        function recordStakedPoint() {
+            if (!APP_STATE.stakeTarget) return;
+            const pt = {
+                id: Date.now(),
+                name: (APP_STATE.stakeTarget.name || 'APL') + '_KNT',
+                y: Number(APP_STATE.liveGnss.Y.toFixed(3)),
+                x: Number(APP_STATE.liveGnss.X.toFixed(3)),
+                z: Number(APP_STATE.liveGnss.Z.toFixed(3)),
+                code: 'APLIKASYON'
+            };
+            APP_STATE.points.push(pt);
+            savePointsToStorage();
+            refreshAllUI();
+            playBeep(1046, 0.15);
+            showToast(`${pt.name} kontrol noktası kaydedildi.`, 'success');
+        }
+
+        // Fotoğraftan NCN Dönüştürücü (Tesseract.js OCR + Manuel/Örnek)
+        let loadedOcrImgObj = null;
+
+        function handleOcrImageUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    loadedOcrImgObj = img;
+                    APP_STATE.ocrRotation = 0;
+                    renderOcrCanvas();
+                    showToast('Görsel yüklendi.', 'info');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function rotateOcrImage(deg) {
+            if (!loadedOcrImgObj) return;
+            APP_STATE.ocrRotation = (APP_STATE.ocrRotation + deg + 360) % 360;
+            renderOcrCanvas();
+        }
+
+        function renderOcrCanvas() {
+            if (!loadedOcrImgObj) return;
+            const canvas = document.getElementById('ocr-canvas');
+            const ctx = canvas.getContext('2d');
+            const swap = APP_STATE.ocrRotation % 180 !== 0;
+
+            const maxDim = 1400;
+            let w = loadedOcrImgObj.width;
+            let h = loadedOcrImgObj.height;
+            if (w > maxDim || h > maxDim) {
+                const r = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * r);
+                h = Math.round(h * r);
+            }
+
+            canvas.width = swap ? h : w;
+            canvas.height = swap ? w : h;
+            ctx.save();
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(APP_STATE.ocrRotation * Math.PI / 180);
+            ctx.drawImage(loadedOcrImgObj, -w / 2, -h / 2, w, h);
+            ctx.restore();
+
+            canvas.classList.remove('hidden');
+            document.getElementById('ocr-placeholder-text').classList.add('hidden');
+            document.getElementById('ocr-img-tools').classList.remove('hidden');
+        }
+
+        function setOcrProgress(visible, msg = '', percent = 0) {
+            const wrap = document.getElementById('ocr-progress-wrap');
+            if (!visible) {
+                wrap.classList.add('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            document.getElementById('ocr-status-msg').textContent = msg;
+            document.getElementById('ocr-percent').textContent = percent + '%';
+            document.getElementById('ocr-progress-bar').style.width = percent + '%';
+        }
+
+        async function runTesseractOcr() {
+            const canvas = document.getElementById('ocr-canvas');
+            if (!loadedOcrImgObj || canvas.classList.contains('hidden')) {
+                showToast('Önce bir fotoğraf seçin veya örnek satırları yükleyin.', 'warn');
+                return;
+            }
+            const btn = document.getElementById('btn-ocr-tesseract');
+            btn.disabled = true;
+            setOcrProgress(true, 'Tesseract.js OCR başlatılıyor...', 15);
+
+            try {
+                const res = await Tesseract.recognize(canvas, 'eng', {
+                    logger: (m) => {
+                        if (m.status === 'recognizing text') {
+                            setOcrProgress(true, 'Koordinatlar okunuyor...', Math.round(m.progress * 100));
+                        }
+                    }
+                });
+                document.getElementById('ocr-raw-text').value = res.data.text;
+                parseRawTextToOcrTable();
+                setOcrProgress(false);
+                showToast('OCR taraması tamamlandı.', 'success');
+            } catch (e) {
+                setOcrProgress(false);
+                showToast('OCR sırasında hata oluştu.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function parseRawTextToOcrTable() {
+            const raw = document.getElementById('ocr-raw-text').value;
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const extracted = [];
+
+            lines.forEach((line, idx) => {
+                const cleaned = line.replace(/,/g, '.').replace(/[|;:\t]+/g, ' ');
+                const numMatches = cleaned.match(/-?\d+\.\d+|-?\d{5,7}/g);
+                if (numMatches && numMatches.length >= 2) {
+                    const nums = numMatches.map(Number);
+                    const tokens = cleaned.split(/\s+/);
+                    let ptName = tokens[0];
+                    if (/^\d+\.\d+$/.test(ptName) || ptName.length > 12) ptName = `P${extracted.length + 1}`;
+
+                    let v1 = nums[0], v2 = nums[1];
+                    let y = v1, x = v2;
+                    if (v1 > 3500000 && v2 < 1000000) { x = v1; y = v2; }
+                    const z = nums.length >= 3 && Math.abs(nums[2]) < 9000 ? nums[2] : 0;
+                    const lastTok = tokens[tokens.length - 1];
+                    const code = lastTok && !/^-?\d+(\.\d+)?$/.test(lastTok) ? lastTok : 'SINIR';
+
+                    extracted.push({
+                        id: Date.now() + idx + Math.random(),
+                        name: ptName.replace(/[^a-zA-Z0-9_.-]/g, '') || `P${extracted.length + 1}`,
+                        y: Number(y.toFixed(3)),
+                        x: Number(x.toFixed(3)),
+                        z: Number(z.toFixed(3)),
+                        code
+                    });
+                }
+            });
+
+            if (extracted.length === 0) {
+                showToast('Geçerli koordinat satırı bulunamadı.', 'warn');
+                return;
+            }
+            APP_STATE.ocrPoints = extracted;
+            renderOcrTable();
+            showToast(`${extracted.length} satır tabloya ayrıştırıldı.`, 'success');
+        }
+
+        function loadSampleOcrDemo() {
+            const base = wgs84ToProjected(APP_STATE.simPos.lat, APP_STATE.simPos.lon, 1675, APP_STATE.datum, APP_STATE.dom);
+            const bY = Math.round(base.Y);
+            const bX = Math.round(base.X);
+            APP_STATE.ocrPoints = [
+                { id: 1, name: 'K1', y: bY + 10.250, x: bX + 15.400, z: 1641.200, code: 'SINIR' },
+                { id: 2, name: 'K2', y: bY + 38.800, x: bX + 17.900, z: 1641.450, code: 'SINIR' },
+                { id: 3, name: 'K3', y: bY + 40.150, x: bX - 12.600, z: 1640.950, code: 'SINIR' },
+                { id: 4, name: 'K4', y: bY + 9.100,  x: bX - 14.200, z: 1640.800, code: 'SINIR' }
+            ];
+            document.getElementById('ocr-raw-text').value = APP_STATE.ocrPoints
+                .map(p => `${p.name}  ${p.y.toFixed(3)}  ${p.x.toFixed(3)}  ${p.z.toFixed(3)}  ${p.code}`)
+                .join('\n');
+            renderOcrTable();
+            showToast('Örnek 4 köşeli parsel satırları yüklendi.', 'success');
+        }
+
+        function renderOcrTable() {
+            const tbody = document.getElementById('ocr-table-body');
+            document.getElementById('ocr-row-count').textContent = APP_STATE.ocrPoints.length;
+
+            if (APP_STATE.ocrPoints.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center font-sans text-slate-400">Satır bulunmuyor.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = APP_STATE.ocrPoints.map((pt, idx) => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <td class="p-1.5"><input type="text" value="${pt.name}" onchange="updateOcrCell(${idx}, 'name', this.value)" class="w-16 px-1.5 py-1 rounded bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold"></td>
+                    <td class="p-1.5"><input type="number" step="0.001" value="${pt.y.toFixed(3)}" onchange="updateOcrCell(${idx}, 'y', parseFloat(this.value))" class="w-28 px-1.5 py-1 rounded bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></td>
+                    <td class="p-1.5"><input type="number" step="0.001" value="${pt.x.toFixed(3)}" onchange="updateOcrCell(${idx}, 'x', parseFloat(this.value))" class="w-32 px-1.5 py-1 rounded bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></td>
+                    <td class="p-1.5"><input type="number" step="0.001" value="${pt.z.toFixed(3)}" onchange="updateOcrCell(${idx}, 'z', parseFloat(this.value))" class="w-20 px-1.5 py-1 rounded bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></td>
+                    <td class="p-1.5"><input type="text" value="${pt.code}" onchange="updateOcrCell(${idx}, 'code', this.value)" class="w-20 px-1.5 py-1 rounded bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></td>
+                    <td class="p-1.5 text-center"><button onclick="removeOcrRow(${idx})" class="text-red-500 p-1"><i class="fa-solid fa-trash-can"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        function updateOcrCell(idx, field, val) {
+            if (!APP_STATE.ocrPoints[idx]) return;
+            APP_STATE.ocrPoints[idx][field] = (field === 'y' || field === 'x' || field === 'z') ? (isNaN(val) ? 0 : val) : val;
+        }
+
+        function removeOcrRow(idx) {
+            APP_STATE.ocrPoints.splice(idx, 1);
+            renderOcrTable();
+        }
+
+        function addEmptyOcrRow() {
+            APP_STATE.ocrPoints.push({
+                id: Date.now(),
+                name: `P${APP_STATE.ocrPoints.length + 1}`,
+                y: Number(APP_STATE.liveGnss.Y.toFixed(3)),
+                x: Number(APP_STATE.liveGnss.X.toFixed(3)),
+                z: Number(APP_STATE.liveGnss.Z.toFixed(3)),
+                code: 'SINIR'
+            });
+            renderOcrTable();
+        }
+
+        function swapOcrXY() {
+            APP_STATE.ocrPoints.forEach(p => { const tmp = p.y; p.y = p.x; p.x = tmp; });
+            renderOcrTable();
+            showToast('Y ve X sütunları yer değiştirildi.', 'info');
+        }
+
+        function transferOcrToProject() {
+            if (APP_STATE.ocrPoints.length === 0) {
+                showToast('Aktarılacak nokta yok.', 'warn');
+                return;
+            }
+            APP_STATE.ocrPoints.forEach(p => APP_STATE.points.push({ ...p, id: Date.now() + Math.random() }));
+            savePointsToStorage();
+            refreshAllUI();
+            if (!APP_STATE.stakeTarget && APP_STATE.points.length > 0) setStakeoutTarget(APP_STATE.points[0]);
+            showToast(`${APP_STATE.ocrPoints.length} nokta projeye eklendi.`, 'success');
+            switchTab('survey');
+        }
+
+        function downloadOcrDirectlyAsNcn() {
+            if (APP_STATE.ocrPoints.length === 0) {
+                showToast('İndirilecek nokta yok.', 'warn');
+                return;
+            }
+            triggerDownload(generateNcnString(APP_STATE.ocrPoints), 'FOTOGRAF_KOORDINAT.ncn', 'text/plain;charset=utf-8');
+            showToast('FOTOGRAF_KOORDINAT.ncn indirildi.', 'success');
+        }
+
+        // Netcad .NCN İçe / Dışa Aktarma
+        function sanitizeNcnText(str) {
+            const trMap = { 'ç': 'c', 'Ç': 'C', 'ğ': 'g', 'Ğ': 'G', 'ı': 'i', 'İ': 'I', 'ö': 'o', 'Ö': 'O', 'ş': 's', 'Ş': 'S', 'ü': 'u', 'Ü': 'U' };
+            return String(str || '').replace(/[çÇğĞıİöÖşŞüÜ]/g, m => trMap[m]).replace(/\s+/g, '_');
+        }
+
+        function generateNcnString(pts) {
+            return pts.map(p => `${sanitizeNcnText(p.name || 'P1')} ${Number(p.y).toFixed(3)} ${Number(p.x).toFixed(3)} ${Number(p.z || 0).toFixed(3)} ${sanitizeNcnText(p.code || 'DETAY')}`).join('\r\n');
+        }
+
+        function importNcnFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const lines = e.target.result.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                let count = 0;
+                lines.forEach((line, idx) => {
+                    if (line.startsWith('#') || line.startsWith('//')) return;
+                    const parts = line.replace(/,/g, '.').split(/[\s;,\t]+/);
+                    if (parts.length >= 3) {
+                        const y = parseFloat(parts[1]);
+                        const x = parseFloat(parts[2]);
+                        const z = parts.length >= 4 && !isNaN(parseFloat(parts[3])) ? parseFloat(parts[3]) : 0;
+                        const code = parts.length >= 5 ? parts[4] : 'NCN';
+                        if (!isNaN(y) && !isNaN(x)) {
+                            APP_STATE.points.push({ id: Date.now() + idx + Math.random(), name: parts[0], y, x, z, code });
+                            count++;
+                        }
+                    }
+                });
+                if (count > 0) {
+                    savePointsToStorage();
+                    refreshAllUI();
+                    if (!APP_STATE.stakeTarget) setStakeoutTarget(APP_STATE.points[0]);
+                    showToast(`${count} nokta .NCN dosyasından aktarıldı.`, 'success');
+                } else {
+                    showToast('Geçerli NCN satırı bulunamadı.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function exportProjectAsNcn() {
+            if (APP_STATE.points.length === 0) {
+                showToast('Dışa aktarılacak nokta yok.', 'warn');
+                return;
+            }
+            const fname = sanitizeNcnText(document.getElementById('project-filename').value || 'KADASTRO_PROJE') + '.ncn';
+            triggerDownload(generateNcnString(APP_STATE.points), fname, 'text/plain;charset=utf-8');
+            showToast(`${fname} indirildi.`, 'success');
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function previewNcnRaw() {
+            if (APP_STATE.points.length === 0) {
+                showToast('Önizlenecek nokta yok.', 'warn');
+                return;
+            }
+            document.getElementById('preview-modal-title').textContent = `NCN Önizleme (${APP_STATE.datum} / DOM ${APP_STATE.dom})`;
+            document.getElementById('preview-modal-content').textContent = generateNcnString(APP_STATE.points);
+            document.getElementById('preview-modal').classList.remove('hidden');
+        }
+
+        function closePreviewModal() {
+            document.getElementById('preview-modal').classList.add('hidden');
+        }
+
+        function copyPreviewContent() {
+            const txt = document.getElementById('preview-modal-content').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('NCN içeriği kopyalandı.', 'success');
+        }
+
+        function refreshAllUI() {
+            const count = APP_STATE.points.length;
+            document.getElementById('total-points-badge').textContent = count;
+            document.getElementById('nav-badge-count').textContent = count;
+
+            const tbody = document.getElementById('points-table-body');
+            if (count === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center font-sans text-slate-400">Henüz kayıtlı nokta yok.</td></tr>`;
+            } else {
+                tbody.innerHTML = APP_STATE.points.map((pt, idx) => `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td class="p-2.5 font-bold text-amber-500">${pt.name}</td>
+                        <td class="p-2.5">${pt.y.toFixed(3)}</td>
+                        <td class="p-2.5">${pt.x.toFixed(3)}</td>
+                        <td class="p-2.5 text-emerald-500">${pt.z.toFixed(3)}</td>
+                        <td class="p-2.5"><span class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-sans font-bold">${pt.code}</span></td>
+                        <td class="p-2.5 text-right space-x-1">
+                            <button onclick="sendPointToStakeout(${idx})" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-500 hover:bg-amber-500 hover:text-slate-950 font-sans font-bold text-[11px]">
+                                <i class="fa-solid fa-compass"></i> Aplike
+                            </button>
+                            <button onclick="deletePoint(${idx})" class="px-2 py-1 rounded-lg bg-red-500/15 text-red-500 hover:bg-red-500 hover:text-white text-[11px]">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            const sel = document.getElementById('stake-target-select');
+            const cur = sel.value;
+            sel.innerHTML = `<option value="">-- Hedef Seç (${count} Nokta) --</option>` +
+                APP_STATE.points.map(p => `<option value="${p.id}">${p.name} | Y:${p.y.toFixed(2)} X:${p.x.toFixed(2)}</option>`).join('');
+            if (cur) sel.value = cur;
+
+            drawSurveyCanvas();
+        }
+
+        function sendPointToStakeout(idx) {
+            const pt = APP_STATE.points[idx];
+            if (!pt) return;
+            setStakeoutTarget(pt);
+            switchTab('stakeout');
+            showToast(`${pt.name} aplikasyon hedefi yapıldı.`, 'info');
+        }
+
+        function deletePoint(idx) {
+            APP_STATE.points.splice(idx, 1);
+            savePointsToStorage();
+            refreshAllUI();
+        }
+
+        function requestClearAllPoints() {
+            if (APP_STATE.points.length === 0) return;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            document.getElementById('confirm-yes-btn').onclick = () => {
+                APP_STATE.points = [];
+                savePointsToStorage();
+                refreshAllUI();
+                closeConfirmModal();
+                showToast('Tüm noktalar silindi.', 'info');
+            };
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function switchTab(tabName) {
+            ['survey', 'stakeout', 'ocr', 'points'].forEach(t => {
+                document.getElementById('tab-' + t).classList.add('hidden');
+                document.getElementById('nav-' + t).className = 'nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-semibold border-t-2 border-transparent hover:text-amber-400 transition relative';
+            });
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            document.getElementById('nav-' + tabName).className = 'nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-amber-500 font-bold border-t-2 border-amber-500 transition relative';
+
+            if (tabName === 'survey') drawSurveyCanvas();
+            if (tabName === 'stakeout') updateStakeoutCalculations();
+        }
+
+        function openSettingsModal() {
+            document.getElementById('cfg-datum').value = APP_STATE.datum;
+            document.getElementById('cfg-dom').value = String(APP_STATE.dom);
+            document.getElementById('cfg-gnss-mode').value = APP_STATE.gnssMode;
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function applySettings() {
+            APP_STATE.datum = document.getElementById('cfg-datum').value;
+            APP_STATE.dom = parseInt(document.getElementById('cfg-dom').value, 10);
+            APP_STATE.gnssMode = document.getElementById('cfg-gnss-mode').value;
+
+            document.getElementById('hdr-datum').textContent = APP_STATE.datum;
+            document.getElementById('hdr-dom').textContent = 'DOM ' + APP_STATE.dom;
+
+            startGnssEngine();
+            updateLivePosition(APP_STATE.simPos.lat, APP_STATE.simPos.lon, APP_STATE.simPos.alt, 0.008, 0.014, 'RTK FIX');
+            closeSettingsModal();
+            showToast(`${APP_STATE.datum} / DOM ${APP_STATE.dom} uygulandı.`, 'success');
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('icon-theme').className = isDark ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
+        }
+
+        function toggleSound() {
+            APP_STATE.soundEnabled = !APP_STATE.soundEnabled;
+            document.getElementById('icon-sound').className = APP_STATE.soundEnabled
+                ? 'fa-solid fa-volume-high text-xs'
+                : 'fa-solid fa-volume-xmark text-xs text-slate-500';
+        }
+
+        function savePointsToStorage() {
+            try { localStorage.setItem('cors_pro_kadastro_pts', JSON.stringify(APP_STATE.points)); } catch (e) {}
+        }
+
+        function loadPointsFromStorage() {
+            try {
+                const raw = localStorage.getItem('cors_pro_kadastro_pts');
+                if (raw) APP_STATE.points = JSON.parse(raw);
+            } catch (e) {}
+        }
+
+        window.onload = function () {
+            loadPointsFromStorage();
+            startGnssEngine();
+            updateLivePosition(APP_STATE.simPos.lat, APP_STATE.simPos.lon, APP_STATE.simPos.alt, 0.008, 0.014, 'RTK FIX');
+            refreshAllUI();
+            if (APP_STATE.points.length > 0) {
+                setStakeoutTarget(APP_STATE.points[0]);
+                const nextName = incrementPointName(APP_STATE.points[APP_STATE.points.length - 1].name);
+                document.getElementById('inp-pt-name').value = nextName;
+                document.getElementById('btn-measure-text').textContent = `NOKTA OKU VE KAYDET (${nextName})`;
+            }
+        };
+
+        window.addEventListener('resize', () => {
+            drawSurveyCanvas();
+            updateStakeoutCalculations();
+        });
+    </script>
+
+<script>
+/* PWA: servis işçisi kaydı + OCR motorunu çevrimdışı için önceden indirme */
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+    setTimeout(async function(){
+      try{
+        if(localStorage.getItem('cors_ocr_ready')||!navigator.onLine||typeof Tesseract==='undefined')return;
+        var c=navigator.connection;
+        if(c&&(c.saveData||c.type==='cellular'))return;
+        var w=await Tesseract.createWorker('eng');
+        await w.terminate();
+        localStorage.setItem('cors_ocr_ready','1');
+      }catch(e){}
+    },8000);
+  });
+})();
+</script>
+</body></html>

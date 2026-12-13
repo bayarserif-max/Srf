@@ -1,0 +1,4 @@
+Bu klasördeki 6 dosyanın hepsi AYNI yere (site köküne) yüklenmelidir:
+index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png, apple-touch-icon.png
+Kurulum: siteyi iPhone'da Safari ile açın -> Paylaş -> Ana Ekrana Ekle.
+Güncelleme yaparsanız sw.js içindeki cors-pro-v1 değerini v2 yapın.
